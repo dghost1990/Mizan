@@ -58,7 +58,8 @@ function atlas(l=1){
 }
 function focusNode(i,b){
  const box=document.getElementById('concept')
- box.innerHTML=btn('إغلاق ×','this.closest("dialog").close()','chip')+'<h2>'+lessons[i][2]+'</h2><p>'+lessons[i][3]+'</p><div class="note">'+worked[i]+'</div>'+lessonLinks(i)
+ box.innerHTML='<form method="dialog" class="dialogClose"><button class="chip" type="submit">إغلاق ×</button></form>'+'<h2>'+lessons[i][2]+'</h2><p>'+lessons[i][3]+'</p><div class="note">'+worked[i]+'</div>'+lessonLinks(i)
+ box.onclick=e=>{if(e.target===box){const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close()}}
  box.showModal()
 }
 function lessonLinks(i){

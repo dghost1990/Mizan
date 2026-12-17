@@ -32,12 +32,12 @@ function lab(i){
  if(i===undefined)return show('<article><h1>مختبر المسائل</h1><p>ابدأ بالأساسيات، ثم طبّق القاعدة على حالة مركبة. اكتب النتيجة قبل فتح الحل.</p>'+Object.keys(deep).map(k=>btn(lessons[k][2]+' ←','lab('+k+')','choice')).join('')+btn('مسائل بأرقام متغيرة','practice()','green')+'</article>',1)
  show('<article>'+btn('→ كل المسائل','lab()','chip')+'<h1>'+lessons[i][2]+'</h1><p>'+deep[i][0]+'</p><small>استخدم وحدة المبلغ الواردة في السؤال. الأرقام المجردة بنفس الوحدة.</small>'+deep[i].slice(1).map((s,j)=>{
  const [q,a,steps,dr,cr,impact]=s.split('|')
- return '<form onsubmit="solveLab(event,this,'+a+')"><h3>'+['أساسي','متوسط','متقدم'][j]+'</h3><p>'+q+'</p><input required aria-label="نتيجة المسألة" inputmode="decimal" placeholder="النتيجة"> <button class="green">تحقق</button><div hidden aria-live="polite"><aside></aside><p>'+steps+'</p>'+(dr.startsWith('توزيع')?'<p>'+cr+'</p>':table(['مدين|دائن',dr+'|'+cr]))+'<div class="note">'+impact+'</div></div></form>'
+ return '<form onsubmit="solveLab(event,this,'+a+')"><h3>'+['أساسي','متوسط','متقدم'][j]+'</h3><p>'+q+'</p><input required aria-label="نتيجة المسألة" inputmode="decimal" placeholder="النتيجة"> <button class="green">تحقق</button> <button type="button" class="chip" onclick="solveLab(event,this.form,'+a+',true)">إظهار الحل</button><div hidden aria-live="polite"><aside></aside><p>'+steps+'</p>'+(dr.startsWith('توزيع')?'<p>'+cr+'</p>':table(['مدين|دائن',dr+'|'+cr]))+'<div class="note">'+impact+'</div></div></form>'
  }).join('<hr>')+btn('العودة للدرس','read('+i+')')+'</article>',1)
 }
-function solveLab(e,f,a){
+function solveLab(e,f,a,reveal=false){
  e.preventDefault()
  const value=normalize(f.querySelector('input').value).replace(/[٬, ]/g,'').replace('٫','.')
  const panel=f.querySelector('div'),message=panel.querySelector('aside')
- panel.hidden=false;message.className=Number(value)===a?'ok':'bad';message.textContent=Number(value)===a?'صحيح، أحسنت.':'الناتج الصحيح '+n(a)+'، راجع الخطوات التالية.'
+ panel.hidden=false;message.className=reveal||Number(value)===a?'ok':'bad';message.textContent=reveal?'الحل · '+n(a):Number(value)===a?'صحيح، أحسنت.':'الناتج الصحيح '+n(a)+'، راجع الخطوات التالية.'
 }

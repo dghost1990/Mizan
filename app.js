@@ -62,20 +62,21 @@ function ask(){
  const q=queue[pos],i=q%45,d=lessons[i],[prompt,options,,label]=question(q)
  let order=shuffle(options.map((_,j)=>j))
  if(Math.floor(q/45)===1)order=options[0]==='صح'?[0,1]:[1,0]
- show(`<article><div class="row">${btn(study?'→ الشرح':'إنهاء الاختبار',study?'read('+i+')':'tests()','chip')}<small>السؤال ${n(pos+1)} من ${n(queue.length)}</small></div>${meter((pos+1)/queue.length*100)}<p><small>${d[2]} · ${label}</small></p><h2>${prompt}</h2>${order.map((k,j)=>btn('<b>'+'أبج'[j]+'</b>'+options[k],'answer(this,'+k+')','choice k'+k)).join('')}<div id="feedback" aria-live="polite"></div></article>`,study?0:1)
+ show(`<article><div class="row">${btn(study?'→ الشرح':'إنهاء الاختبار',study?'read('+i+')':'tests()','chip')}<small>السؤال ${n(pos+1)} من ${n(queue.length)}</small></div>${meter((pos+1)/queue.length*100)}<p><small>${d[2]} · ${label}</small></p><h2>${prompt}</h2>${order.map((k,j)=>btn('<b>'+'أبج'[j]+'</b>'+options[k],'answer(this,'+k+')','choice k'+k)).join('')}${btn('إظهار الحل','answer(this,-1)','chip reveal')}<div id="feedback" aria-live="polite"></div></article>`,study?0:1)
 }
 function answer(el,k){
  if(el.disabled)return
  let q=queue[pos],i=q%45,d=lessons[i],yes=k===0,[,opts,why]=question(q)
  main.querySelectorAll('.choice').forEach(b=>b.disabled=true)
- main.querySelector('.k0').classList.add('ok');if(!yes)el.classList.add('bad')
+ main.querySelector('.k0').classList.add('ok');if(k>0)el.classList.add('bad');main.querySelector('.reveal').hidden=true
+ if(k<0){missed.push(q)}else{
  state.wrong=state.wrong.filter(x=>x!==q)
  if(yes){score++;if(!state.passed.includes(q))state.passed.push(q)
  if(solved(i)===10&&!state.done.includes(i))state.done.push(i)
- }else{missed.push(q);state.wrong.push(q);state.passed=state.passed.filter(x=>x!==q);state.done=state.done.filter(x=>x!==i)}
+ }else{missed.push(q);state.wrong.push(q);state.passed=state.passed.filter(x=>x!==q);state.done=state.done.filter(x=>x!==i)}}
  save()
  let f=document.querySelector('#feedback')
- f.innerHTML='<aside class="'+(yes?'ok':'bad')+'"><strong>'+(yes?'إجابة صحيحة':'الصحيح هو '+opts[0])+'</strong><br>'+why+'</aside><details><summary>راجع الشرح</summary><p>'+d[3]+'</p>'+lessonGuide(i)+'</details>'+btn((pos+1<queue.length?'السؤال التالي':'عرض النتيجة')+' ←','advance()','green')
+ f.innerHTML='<aside class="'+(yes?'ok':'bad')+'"><strong>'+(yes?'إجابة صحيحة · '+opts[0]:k<0?'للمراجعة دون نقطة · '+opts[0]:'الصحيح هو '+opts[0])+'</strong><br>'+why+'</aside><details><summary>راجع الشرح</summary><p>'+d[3]+'</p>'+lessonGuide(i)+'</details>'+btn((pos+1<queue.length?'السؤال التالي':'عرض النتيجة')+' ←','advance()','green')
  f.scrollIntoView({block:'nearest'})
 }
 function advance(){
@@ -88,7 +89,7 @@ function advance(){
    state.dates[id]={step,next:Date.now()+[1,3,7][step]*86400000}
   }
  }
- show('<article><h1>نتيجتك '+n(score)+' من '+n(queue.length)+'</h1>'+meter(score/queue.length*100)+'<div class="tools">'+(missed.length?btn('أعد أسئلة الخطأ','start(missed)','green'):'')+(topics.length===1?btn('ملخص المستوى','summary('+l+','+i+')','chip')+btn('شرح الدرس','read('+i+')')+(next===undefined?btn('اختبار المستوى','levelQuiz('+l+')'):btn('الدرس التالي','read('+next+')','green')):btn('اختبار جديد','tests()'))+'</div>'+(missed.length?'<h2>دروس للمراجعة</h2>'+rows([...new Set(missed.map(q=>q%45))]):'<aside>أجبت عن جميع الأسئلة بشكل صحيح.</aside>')+'<p>تظهر المراجعات المستحقة في الصفحة الرئيسية. ارجع غدًا لبدء المراجعة المتباعدة.</p></article>',1)
+ show('<article><h1>نتيجتك '+n(score)+' من '+n(queue.length)+'</h1>'+meter(score/queue.length*100)+'<div class="tools">'+(missed.length?btn('أعد الأسئلة غير المحتسبة','start(missed)','green'):'')+(topics.length===1?btn('ملخص المستوى','summary('+l+','+i+')','chip')+btn('شرح الدرس','read('+i+')')+(next===undefined?btn('اختبار المستوى','levelQuiz('+l+')'):btn('الدرس التالي','read('+next+')','green')):btn('اختبار جديد','tests()'))+'</div>'+(missed.length?'<h2>دروس للمراجعة</h2>'+rows([...new Set(missed.map(q=>q%45))]):'<aside>أجبت عن جميع الأسئلة بشكل صحيح.</aside>')+'<h2>حلول الأسئلة</h2>'+queue.map((q,j)=>{const d=question(q);return '<details><summary>'+n(j+1)+' · '+d[0]+'</summary>'+solution(d.slice(0,3))+'</details>'}).join('')+'<p>تظهر المراجعات المستحقة في الصفحة الرئيسية. ارجع غدًا لبدء المراجعة المتباعدة.</p></article>',1)
 }
 function route(){
  const map=location.hash.match(/^#map-([1-6])$/);if(map)return atlas(+map[1]);if(location.hash==='#bank')return library();if(location.hash==='#exam')return mockSetup();if(location.hash==='#lab')return lab()
