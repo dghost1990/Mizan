@@ -1,35 +1,7 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ميزان | معايير المحاسبة للقطاع العام</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#163932;font:16px/1.8 Tahoma,Arial,sans-serif}main,nav,footer{width:min(1060px,92%);margin:auto}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{padding:20px 0}button,input{font:inherit;color:inherit;background:white;padding:10px 17px;border:1px solid #d9e3de;border-radius:12px}button{cursor:pointer;font-weight:bold}button:hover{border-color:#248574;transform:translateY(-1px)}.logo{background:none;border:none;font-size:23px;padding:0}.logo span{color:#0c8570}section,article{padding:clamp(20px,4vw,44px);border-radius:24px;background:white;border:1px solid #dee7df}section{color:white;background:radial-gradient(circle at 9% 130%,#247562,transparent 48%),#103e36}h1,h2,p{margin:10px 0 18px;line-height:1.6}h1{font-size:clamp(24px,3vw,35px)}small,footer{color:#526962}section small{color:#a9e9cf}.gold{background:#ffdb8e;border:none;color:#263929}.green{background:#126651;color:white;border:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:15px}.card{text-align:right;padding:21px;border-radius:18px;display:grid;gap:12px;font-size:19px}.card b{color:#137761;background:#e4f5ed;padding:4px 12px;border-radius:10px}.card small{font-weight:400;font-size:14px}progress{width:100%;accent-color:#118369;height:9px}.ring{border-radius:50%;padding:10px;background:conic-gradient(#ffdb8e var(--p),#ffffff25 0)}.ring div{width:142px;aspect-ratio:1;border-radius:50%;background:#13483f;display:grid;place-content:center;text-align:center;font-size:30px}.ring small{font-size:14px}.bar{margin:22px 0}.choice{display:block;width:100%;text-align:right;margin:10px 0}.ok,aside{background:#e3f5eb;color:#14563f}.bad{background:#ffebe5;color:#902b19}aside{padding:15px;border-radius:12px;margin:16px 0}article{max-width:780px;margin:auto;font-size:18px}footer{padding:30px 0;font-size:14px}button:disabled{cursor:default;opacity:1} @media(max-width:700px){.ring{display:none}input{width:100%}nav button{font-size:14px}.logo{font-size:20px}}
-</style>
-<nav><button class="logo" onclick="home()"><span>◫</span> ميزان</button><button id="errors" onclick="start(state.wrong)">مراجعة الأخطاء</button></nav><main></main><footer>مذكرة تدريبية مستقلة مبنية على فهارس الحقيبة. أرقام الصفحات تخص النسخة المطبوعة وقد تختلف عن عدّاد الملف. الأسئلة من إعداد الموقع. يُحفظ التقدم في هذا المتصفح فقط.</footer>
-<script src="data.js"></script><script src="more.js"></script><script src="practice.js"></script><script src="bank.js"></script><script>
-const main=document.querySelector('main'),all=lessons.map((_,i)=>i),n=x=>Number(x).toLocaleString('ar-SA'),group=l=>all.filter(i=>lessons[i][0]==l)
-let state={done:[],wrong:[]},queue,pos,score,study,level
-try{state=JSON.parse(localStorage.mizan44)||state}catch{}
-function save(){errors.textContent='مراجعة الأخطاء ('+n(state.wrong.length)+')';try{localStorage.mizan44=JSON.stringify(state)}catch{}}
-function show(html){main.innerHTML=html;save();scrollTo(0,0)}
-const btn=(label,action,c='')=>'<button class="'+c+'" onclick="'+action+'">'+label+'</button>'
-function home(){
-let count=state.done.length,p=Math.round(count*100/all.length),next=all.find(i=>!state.done.includes(i))??0
-show(`<section class="row"><div><small>مسار المذاكرة　 /　 ٦ مستويات</small><h1>معايير المحاسبة للقطاع العام</h1><p>أتقنت ${n(count)} من ${n(all.length)} درسًا　·　${n(p)}٪</p>${btn(count?'متابعة المذاكرة ←':'ابدأ المذاكرة ←','read('+next+')','gold')} ${btn('اختبار شامل · ١٢ سؤالًا','mixed()')} <button onclick="practice()">تمارين حسابية</button></div><div class="ring" style="--p:${p}%"><div>${n(p)}٪<small>نسبة الإنجاز</small></div></div></section><div class="row bar"><h2>مستويات الحقيبة</h2><button class="green" onclick="bank()">أسئلة الحقيبة وحلولها</button><input type="search" aria-label="بحث" placeholder="ابحث في الدروس…" oninput="findLessons(this.value)"></div><div id="list"></div>`);findLessons('')}
-function findLessons(v){v=v.trim();document.getElementById('list').innerHTML=v?rows(all.filter(i=>lessons[i].slice(2,5).join(' ').includes(v))):'<div class="grid">'+levels.map((title,j)=>{let g=group(j+1),c=g.filter(i=>state.done.includes(i)).length;return btn(`<div class="row"><b>٠${n(j+1)}</b><small>${n(c)} من ${n(g.length)} دروس　←</small></div>${title}<progress value="${c}" max="${g.length}"></progress>`,'openLevel('+(j+1)+')','card')}).join('')+'</div>'}
-function rows(ids){return ids.map(i=>btn((state.done.includes(i)?'✓ ':state.wrong.includes(i)?'↻ ':'')+lessons[i][2],'read('+i+')','choice')).join('')||'لا توجد نتائج.'}
-function openLevel(l){show(btn('→ المستويات','home()')+'<div class="row bar"><h2>'+levels[l-1]+'</h2>'+btn('اختبار المستوى','start(group('+l+'))','green')+'</div>'+rows(group(l)))}
-function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function mixed(){start(levels.flatMap((_,j)=>shuffle(group(j+1)).slice(0,2)))}
-function start(ids){if(!ids.length)return show('<article>ما عندك أخطاء للمراجعة حاليًا. '+btn('اختبر نفسك','mixed()','green')+'</article>');queue=shuffle(ids);study=false;pos=score=0;ask()}
-function read(i){queue=[i];study=true;pos=score=0;ask()}
-function ask(){let i=queue[pos],d=lessons[i];level=d[0]
-show(`<article><div class="row">${btn(study?'→ '+levels[level-1]:'إنهاء الاختبار',study?'openLevel('+level+')':'home()')}<small>${study?'ص '+n(d[1]):'السؤال '+n(pos+1)+' من '+n(queue.length)}</small></div>${study?'<h1>'+d[2]+'</h1><p>'+d[3]+'</p><hr><small>جرّب بنفسك</small>':'<progress value="'+(pos+1)+'" max="'+queue.length+'"></progress>'}<h2>${d[4]}</h2>${shuffle([5,6,7]).map(k=>btn(d[k],'answer(this,'+k+')','choice k'+k)).join('')}<div aria-live="polite" id="feedback"></div></article>`)}
-function answer(el,k){if(el.disabled)return;let i=queue[pos],d=lessons[i],yes=k===5
-main.querySelectorAll('.choice').forEach(b=>b.disabled=true);main.querySelector('.k5').classList.add('ok');if(!yes)el.classList.add('bad')
-for(let key of ['done','wrong'])state[key]=state[key].filter(x=>x!==i)
-state[yes?'done':'wrong'].push(i);if(yes)score++;save()
-feedback.innerHTML='<aside>'+(yes?'إجابة صحيحة':'الصحيح هو '+d[5])+'<br>'+d[8]+'</aside>'+(study?'':btn('شرح الدرس','this.nextElementSibling.hidden=false;this.hidden=true')+'<p hidden>'+d[3]+' · ص '+n(d[1])+'</p> ')+btn(study?(group(level).includes(i+1)?'الدرس التالي':'عودة للمستوى'):pos+1<queue.length?'السؤال التالي':'عرض النتيجة','advance()','green')+(!yes&&study?' '+btn('حاول مجددًا','ask()'):'')
-feedback.scrollIntoView({block:'nearest'})}
-function advance(){if(study)return group(level).includes(queue[0]+1)?read(queue[0]+1):openLevel(level)
-if(++pos<queue.length)return ask()
-let missed=queue.filter(i=>state.wrong.includes(i));show('<article><h1>نتيجتك '+n(score)+' من '+n(queue.length)+'</h1>'+(missed.length?btn('أعد الأسئلة التي أخطأت فيها','start(['+missed+'])','green')+rows(missed):'<p>أجبت عن كل الأسئلة بشكل صحيح.</p>')+' '+btn('المستويات','home()')+'</article>')}
-home()
-</script></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ميزان | معايير المحاسبة للقطاع العام</title><link rel="stylesheet" href="style.css"></head>
+<body><header><nav></nav></header><main></main>
+<footer>ميزان · منصة تدريبية للمذاكرة الذاتية<br>يُحفظ تقدّمك على هذا المتصفح</footer>
+<script src="data.js"></script><script src="more.js"></script><script src="practice.js"></script><script src="bank.js"></script><script src="cases.js"></script><script src="app.js"></script></body></html>
