@@ -6,58 +6,93 @@ const btn=(label,action,c='')=>'<button class="'+c+'" onclick="'+action+'">'+lab
 const meter=p=>'<span class="meter"><i style="width:'+p+'%"></i></span>'
 let state={done:[],wrong:[],stars:[],passed:[]},queue,pos,score,study,missed,deck,tab=0
 try{Object.assign(state,JSON.parse(localStorage.mizan44||'{}'))}catch{}
+if(!state.version){state.passed=state.passed.filter(q=>q!==15&&q!==60);state.version=2}
+state.passed=[...new Set(state.passed)].filter(q=>!state.wrong.includes(q))
+state.done=all.filter(i=>solved(i)===10)
+state.dates=state.dates||{}
+function due(){return all.filter(i=>state.dates[i]&&state.dates[i].next<=Date.now())}
 function save(){
  try{localStorage.mizan44=JSON.stringify(state)}catch{}
  nav.innerHTML=btn(icon(0)+'ميزان','home()','logo')+'<div class="tabs">'+['الدروس','الاختبارات','بطاقات المراجعة','المحفوظات'].map((t,i)=>btn(t,['home()','tests()','cards()','saved()'][i],tab===i?'active':'')).join('')+'</div>'+btn('أخطائي · '+n(state.wrong.length),'start(state.wrong)','chip')
 }
-function show(html,t=tab){tab=t;main.innerHTML=html;save();scrollTo(0,0)}
+function show(html,t=tab){if(location.hash.startsWith('#summary-'))history.replaceState(null,'',location.pathname+location.search);tab=t;main.innerHTML=html;save();scrollTo(0,0)}
 function home(){
  const count=state.done.length,next=all.find(i=>!state.done.includes(i))??0
- show(`<section class="hero"><img src="books.svg" alt=""><div class="eyebrow">مسار المذاكرة　 /　 ٦ مستويات</div><h1>معايير المحاسبة للقطاع العام</h1><p>أنجزت ${n(count)} من ٤٥ درسًا　 •　 ${n(Math.round(count/45*100))}٪ من المسار</p><div class="actions">${btn((count===45?'راجع الدروس':count?'تابع المذاكرة':'ابدأ المذاكرة')+'　←','read('+next+')')}${btn('اختبار شامل','mixed()')}</div></section><div class="row bar"><h2>مستويات المذاكرة</h2><input type="search" aria-label="البحث في الدروس" placeholder="ابحث عن موضوع أو معيار…" oninput="findLessons(this.value)"></div><div id="list"></div>`,0);findLessons('')
+ show(`<section class="hero"><img src="books.svg" alt=""><div class="eyebrow">مسار المذاكرة　 /　 ٦ مستويات</div><h1>معايير المحاسبة للقطاع العام</h1><p>أنجزت ${n(count)} من ٤٥ درسًا　 •　 ${n(Math.round(count/45*100))}٪ من المسار</p><div class="actions">${btn((count===45?'راجع الدروس':count?'تابع المذاكرة':'ابدأ المذاكرة')+'　←','read('+next+')')}${btn('خطة المذاكرة والملخصات','plan()')}</div></section>${due().length?'<div class="tools">'+btn('مراجعة اليوم · '+n(due().length)+' دروس','reviewDay()','green')+'</div>':''}<div class="row bar"><h2>مستويات المذاكرة</h2><input type="search" aria-label="البحث في الدروس" placeholder="ابحث عن موضوع أو معيار…" oninput="findLessons(this.value)"></div><div id="list"></div>`,0);findLessons('')
 }
 function normalize(s){return s.replace(/[أإآ]/g,'ا').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[ً-ْ]/g,'').trim()}
 function findLessons(v){
  const palette=['5949ce efeaff','147f72 dff7ef','b06016 fff0d9','2766b5 e3efff','b93e73 ffe6f0','256976 dbf4f7']
- document.querySelector('#list').innerHTML=v.trim()?rows(all.filter(i=>normalize(lessons[i].slice(2,5).join(' ')).includes(normalize(v)))):'<div class="grid">'+levels.map((t,j)=>{
+ document.querySelector('#list').innerHTML=v.trim()?rows(all.filter(i=>normalize(lessons[i].slice(2,5).concat(course[i]).join(' ')).includes(normalize(v)))):'<div class="grid">'+levels.map((t,j)=>{
  let ids=group(j+1),c=ids.filter(i=>state.done.includes(i)).length,[fg,bg]=palette[j].split(' ')
  return `<button class="card" style="--c:#${fg};--bg:#${bg}" onclick="openLevel(${j+1})"><span class="row"><b>${icon(j)}</b><small>المستوى ٠${n(j+1)}</small><span class="arrow">←</span></span><strong>${t}</strong><span class="row"><small>${n(c)} من ${n(ids.length)} دروس</small><small>${n(Math.round(c/ids.length*100))}٪</small></span>${meter(c/ids.length*100)}</button>`
  }).join('')+'</div>'
 }
-function rows(ids){return ids.map(i=>btn('<span>'+lessons[i][2]+'</span><span>'+(state.wrong.some(q=>q%45===i)?'مراجعة':state.done.includes(i)?'✓':'←')+'</span>','read('+i+')','choice')).join('')||'<p>ما فيه دروس هنا حاليًا.</p>'}
-function openLevel(l){show('<article>'+btn('→ المستويات','home()','chip')+'<h1>'+levels[l-1]+'</h1><div class="tools">'+btn('اختبار المستوى','levelQuiz('+l+')','green')+btn('بطاقات المراجعة','cards(group('+l+'))')+'</div>'+rows(group(l))+'</article>',0)}
+function rows(ids){return ids.map(i=>btn('<span>'+lessons[i][2]+'</span><span>'+(state.wrong.some(q=>q%45===i)?'مراجعة':state.done.includes(i)?'✓':n(solved(i))+' من ١٠')+'</span>','read('+i+')','choice')).join('')||'<p>ما فيه دروس هنا حاليًا.</p>'}
+function openLevel(l){show('<article>'+btn('→ المستويات','home()','chip')+'<h1>'+levels[l-1]+'</h1><div class="tools">'+btn('ملخص المستوى كاملًا','summary('+l+')','chip')+btn('اختبار المستوى','levelQuiz('+l+')','green')+btn('بطاقات المراجعة','cards(group('+l+'))')+'</div>'+rows(group(l))+'</article>',0)}
 function saved(){show('<article><h1>الدروس المحفوظة</h1><p>اضغط «حفظ الدرس» داخل أي درس للرجوع إليه هنا.</p>'+rows(state.stars)+'</article>',3)}
 function mark(i){return btn(icon(7)+(state.stars.includes(i)?'محفوظ':'حفظ الدرس'),'toggleStar('+i+',this)',state.stars.includes(i)?'saved':'')}
 function toggleStar(i,b){state.stars=state.stars.includes(i)?state.stars.filter(x=>x!==i):[i,...state.stars];b.outerHTML=mark(i);save()}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function cards(ids=all){deck=shuffle(ids);flip(0)}
 function flip(j){let i=deck[j],d=lessons[i];show('<article class="flip"><div class="row"><small>بطاقة '+n(j+1)+' من '+n(deck.length)+'</small>'+mark(i)+'</div>'+meter((j+1)/deck.length*100)+'<h2>'+d[4]+'</h2>'+btn('اكشف الحل','this.hidden=true;this.nextElementSibling.hidden=false','green')+'<div hidden class="note"><strong>'+d[5]+'</strong><p>'+d[8]+'</p>'+d[3]+'</div><hr><div class="row">'+btn('السابقة','flip('+Math.max(0,j-1)+')')+btn('شرح الدرس','read('+i+')')+(j+1<deck.length?btn('التالية ←','flip('+(j+1)+')','chip'):btn('إعادة الخلط','cards(deck)','chip'))+'</div></article>',2)}
-function tests(){show('<article><h1>الاختبارات والتمارين</h1><p>٩٠ سؤالًا تشمل الاختيار من متعدد والصواب والخطأ. بعد كل إجابة ستجد تفسير الحل. يكتمل الدرس عند الإجابة الصحيحة عن سؤاليه.</p><div class="tools">'+btn('اختبار شامل · ١٢ سؤالًا','mixed()','green')+btn('تمارين حسابية','practice()','chip')+btn('صح أم خطأ · ١٠ أسئلة','start(shuffle(all).slice(0,10).map(i=>i+45))')+'</div><h2>اختبر نفسك حسب المستوى</h2>'+levels.map((t,j)=>btn('<span>'+t+'</span><span>'+n(group(j+1).length*2)+' سؤالًا</span>','levelQuiz('+(j+1)+')','choice')).join('')+'</article>',1)}
-function mixed(){start(levels.flatMap((_,j)=>{let [a,b]=shuffle(group(j+1));return [a,b+45]}))}
-function levelQuiz(l){start(group(l).flatMap(i=>[i,i+45]))}
+function tests(){show('<article><h1>الاختبارات والتمارين</h1><p>٤٥٠ سؤالًا · سؤال اختيار من متعدد وسؤال صح أو خطأ و٨ أسئلة إكمال لكل درس. يكتمل الدرس بعد إتقان الأسئلة العشرة ولو على عدة جلسات.</p><div class="tools">'+btn('شامل · ٣٠ سؤالًا','mixed()','green')+btn('تمارين حسابية','practice()','chip')+btn('صح أم خطأ · ١٠ أسئلة','start(shuffle(all).slice(0,10).map(i=>i+45))')+'</div><h2>اختبار قصير لكل مستوى</h2>'+levels.map((t,j)=>btn('<span>'+t+'</span><span>'+n(group(j+1).length*2)+' سؤالًا</span>','levelQuiz('+(j+1)+')','choice')).join('')+'</article>',1)}
+function mixed(){start(levels.flatMap((_,j)=>shuffle(group(j+1).flatMap(idsFor)).slice(0,5)))}
+function levelQuiz(l){start(group(l).flatMap(i=>shuffle(idsFor(i)).slice(0,2)))}
+function reviewDay(){start(due().flatMap(i=>shuffle(idsFor(i)).slice(0,2)))}
 function start(ids){if(!ids.length)return show('<article><h2>ما عندك أخطاء للمراجعة</h2>'+btn('ابدأ اختبارًا','tests()','green')+'</article>',1);queue=shuffle(ids);study=false;pos=score=0;missed=[];ask()}
-function read(i){queue=[i,i+45];study=true;pos=score=0;missed=[];ask()}
+function read(i,quiz=false){
+ const d=lessons[i],l=+d[0]
+ if(quiz)return lessonQuiz(i)
+ show('<article><div class="row">'+btn('→ '+levels[l-1],'openLevel('+l+')','chip')+mark(i)+'</div><div class="row studybar">'+btn('ملخص المستوى كاملًا','summary('+l+','+i+')','chip')+btn('اختبر نفسك · ١٠','lessonQuiz('+i+')','green')+'</div><small>أتقنت '+n(solved(i))+' من ١٠ أسئلة</small>'+meter(solved(i)*10)+'<h1>'+d[2]+'</h1><div class="note"><strong>الفكرة الأساسية</strong><p>'+d[3]+'</p></div>'+lessonGuide(i)+'<hr><div class="tools">'+btn('تدريب الدرس · ١٠ أسئلة','lessonQuiz('+i+')','green')+(solved(i)>0&&solved(i)<10?btn('أكمل المتبقي','lessonQuiz('+i+',true)'):'')+btn('ملخص المستوى','summary('+l+','+i+')','chip')+'</div></article>',0)
+}
+function lessonQuiz(i,remaining=false){
+ queue=idsFor(i).filter(q=>!remaining||!state.passed.includes(q));if(!queue.length)queue=idsFor(i)
+ study=true;pos=score=0;missed=[];ask()
+}
+function question(q){
+ let i=q%45,k=Math.floor(q/45),d=lessons[i],e=examples[i]
+ if(!k)return [d[4],d.slice(5,8),d[8],'اختر الإجابة الصحيحة']
+ if(k===1)return [e[0],e[1]==='1'?['صح','خطأ']:['خطأ','صح'],e[2],'صح أم خطأ؟']
+ const s=course[i][k-1],m=s.match(/\[([^|]+)\|([^\]]+)\]/)
+ const prompt=(s.slice(0,m.index)+' ____ '+s.slice(m.index+m[0].length).split('. ')[0]).trim()
+ return [prompt,[m[1],m[2]],lineText(s),'أكمل العبارة']
+}
 function ask(){
- let q=queue[pos],i=q%45,d=lessons[i],ex=examples[i],alt=q>=45
- const opts=alt?[ex[1]==='1'?'صح':'خطأ',ex[1]==='1'?'خطأ':'صح']:d.slice(5,8)
- const head=study?btn('→ '+levels[d[0]-1],'openLevel('+d[0]+')','chip')+mark(i):btn('إنهاء الاختبار','tests()')+'<small>السؤال '+n(pos+1)+' من '+n(queue.length)+'</small>'
- show(`<article><div class="row">${head}</div>${study?'<h1>'+d[2]+'</h1><div class="note"><strong>الفكرة الأساسية</strong><p>'+d[3]+'</p></div><details><summary>مثال محلول</summary><p>'+worked[i]+'</p></details><hr>':meter((pos+1)/queue.length*100)}<small>${study?'تطبيق '+n(pos+1)+' من ٢　·　':''}${alt?'صح أم خطأ؟':'اختر الإجابة الصحيحة'}</small><h2>${alt?ex[0]:d[4]}</h2>${(alt?opts.map((_,k)=>k).sort((a,b)=>opts[a]==='صح'?-1:1):shuffle([0,1,2])).map((k,j)=>btn('<b>'+'أبج'[j]+'</b>'+opts[k],'answer(this,'+k+')','choice k'+k)).join('')}<div id="feedback" aria-live="polite"></div></article>`,study?0:1)
+ const q=queue[pos],i=q%45,d=lessons[i],[prompt,options,,label]=question(q)
+ let order=shuffle(options.map((_,j)=>j))
+ if(Math.floor(q/45)===1)order=options[0]==='صح'?[0,1]:[1,0]
+ show(`<article><div class="row">${btn(study?'→ الشرح':'إنهاء الاختبار',study?'read('+i+')':'tests()','chip')}<small>السؤال ${n(pos+1)} من ${n(queue.length)}</small></div>${meter((pos+1)/queue.length*100)}<p><small>${d[2]} · ${label}</small></p><h2>${prompt}</h2>${order.map((k,j)=>btn('<b>'+'أبج'[j]+'</b>'+options[k],'answer(this,'+k+')','choice k'+k)).join('')}<div id="feedback" aria-live="polite"></div></article>`,study?0:1)
 }
 function answer(el,k){
  if(el.disabled)return
- let q=queue[pos],i=q%45,d=lessons[i],yes=k===0,ex=examples[i],alt=q>=45
+ let q=queue[pos],i=q%45,d=lessons[i],yes=k===0,[,opts,why]=question(q)
  main.querySelectorAll('.choice').forEach(b=>b.disabled=true)
  main.querySelector('.k0').classList.add('ok');if(!yes)el.classList.add('bad')
  state.wrong=state.wrong.filter(x=>x!==q)
- if(yes){score++;if(!state.passed.includes(q))state.passed.push(q);if(!state.done.includes(i)&&state.passed.includes(i)&&state.passed.includes(i+45))state.done.push(i)}else{missed.push(q);state.wrong.push(q);state.passed=state.passed.filter(x=>x!==q);state.done=state.done.filter(x=>x!==i)}
+ if(yes){score++;if(!state.passed.includes(q))state.passed.push(q)
+ if(solved(i)===10&&!state.done.includes(i))state.done.push(i)
+ }else{missed.push(q);state.wrong.push(q);state.passed=state.passed.filter(x=>x!==q);state.done=state.done.filter(x=>x!==i)}
  save()
- const next=pos+1<queue.length?'السؤال التالي':study?(group(d[0]).includes(i+1)?'الدرس التالي':'عودة للمستوى'):'عرض النتيجة'
  let f=document.querySelector('#feedback')
- f.innerHTML='<aside class="'+(yes?'ok':'bad')+'"><strong>'+(yes?'إجابة صحيحة':'الصحيح هو '+(alt?(ex[1]==='1'?'صح':'خطأ'):d[5]))+'</strong><br>'+(alt?ex[2]:d[8])+'</aside>'+(!study?'<details><summary>شرح الدرس · '+d[2]+'</summary><p>'+d[3]+'</p>'+mark(i)+'</details>':'')+btn(next+' ←','advance()','green')+(!yes&&study?' '+btn('حاول مجددًا','ask()'):'')
+ f.innerHTML='<aside class="'+(yes?'ok':'bad')+'"><strong>'+(yes?'إجابة صحيحة':'الصحيح هو '+opts[0])+'</strong><br>'+why+'</aside><details><summary>راجع الشرح</summary><p>'+d[3]+'</p>'+lessonGuide(i)+'</details>'+btn((pos+1<queue.length?'السؤال التالي':'عرض النتيجة')+' ←','advance()','green')
  f.scrollIntoView({block:'nearest'})
 }
 function advance(){
  if(++pos<queue.length)return ask()
- if(study){let i=queue[0],l=lessons[i][0];return group(l).includes(i+1)?read(i+1):openLevel(l)}
- show('<article><h1>نتيجتك '+n(score)+' من '+n(queue.length)+'</h1>'+meter(score/queue.length*100)+'<div class="tools">'+btn('اختبار جديد','tests()')+(missed.length?btn('أعد أسئلة الخطأ','start(missed)','green'):'')+'</div>'+(missed.length?'<h2>دروس للمراجعة</h2>'+rows([...new Set(missed.map(q=>q%45))]):'<aside>أجبت عن جميع الأسئلة بشكل صحيح.</aside>')+'</article>',1)
+ const topics=[...new Set(queue.map(q=>q%45))],i=topics[0],l=Number(lessons[i][0]),next=group(l)[group(l).indexOf(i)+1]
+ for(const id of topics){
+  const old=state.dates[id],wrong=missed.some(q=>q%45===id)
+  if(!old||wrong||old.next<=Date.now()){
+   const step=!old||wrong?0:Math.min(2,old.step+1)
+   state.dates[id]={step,next:Date.now()+[1,3,7][step]*86400000}
+  }
+ }
+ show('<article><h1>نتيجتك '+n(score)+' من '+n(queue.length)+'</h1>'+meter(score/queue.length*100)+'<div class="tools">'+(missed.length?btn('أعد أسئلة الخطأ','start(missed)','green'):'')+(topics.length===1?btn('ملخص المستوى','summary('+l+','+i+')','chip')+btn('شرح الدرس','read('+i+')')+(next===undefined?btn('اختبار المستوى','levelQuiz('+l+')'):btn('الدرس التالي','read('+next+')','green')):btn('اختبار جديد','tests()'))+'</div>'+(missed.length?'<h2>دروس للمراجعة</h2>'+rows([...new Set(missed.map(q=>q%45))]):'<aside>أجبت عن جميع الأسئلة بشكل صحيح.</aside>')+'<p>تظهر المراجعات المستحقة في الصفحة الرئيسية. ارجع غدًا لبدء المراجعة المتباعدة.</p></article>',1)
 }
-home()
+function route(){
+ const m=location.hash.match(/^#summary-([1-6])$/)
+ if(m)summary(Number(m[1]));else home()
+}
+window.addEventListener('hashchange',route)
+route()
