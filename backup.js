@@ -15,6 +15,18 @@ function validateProgress(data){
  map(p.applied,45,v=>assert(typeof v==='boolean'))
  map(p.dates,45,v=>assert(obj(v)&&index(v.step,3)&&Number.isSafeInteger(v.next)&&v.next>=0))
  const clean={version:2,done:[],examMiss:{},stars:p.stars,passed:p.passed,wrong:p.wrong,dates:p.dates,original:p.original,applied:p.applied}
+ if(p.last!==undefined&&index(p.last,45))clean.last=p.last
+ if(typeof p.examDate==='string'&&/^\d{4}-\d\d-\d\d$/.test(p.examDate))clean.examDate=p.examDate
+ clean.large=p.large===true;clean.night=p.night===true
+ if(obj(p.history)){
+  clean.history={}
+  for(const [k,x] of Object.entries(p.history)){
+   assert(/^\d{4}-\d{1,2}-\d{1,2}$/.test(k)&&index(x.tries,1e8)&&index(x.right,x.tries+1))
+   clean.history[k]={tries:x.tries,right:x.right}
+  }
+ }
+ if(p.notes){map(p.notes,45,v=>assert(typeof v==='string'&&v.length<=6000));clean.notes=p.notes}
+ if(p.day&&p.day.key===today()&&list(p.day.done,3)&&list(p.day.answers,450)&&list(p.day.cards,45))clean.day=p.day
  function items(a){
   assert(Array.isArray(a)&&a.length>0&&a.length<=450)
   const result=a.map(x=>{
@@ -30,7 +42,8 @@ function validateProgress(data){
    if(x.order!==undefined){assert(list(x.order,size)&&x.order.length===size);y.order=x.order}
    else y.order=Array.from({length:size},(_,k)=>k)
    if(x.pick!==undefined){assert(index(x.pick,size));y.pick=x.pick}
-   if(x.revealed===true)y.revealed=true
+   if(x.flag===true)y.flag=true
+      if(x.revealed===true)y.revealed=true
    return y
   })
   if(result.some(x=>x.final))assert(result.length===45&&result.every(x=>x.final)&&list(result.map(x=>x.i),45))

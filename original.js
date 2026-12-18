@@ -68,18 +68,11 @@ function beginExam(form){
  exam={items,end:Date.now()+Number(form.time.value)*60000,index:0};state.pending=exam;examPage(0)
 }
 
-function examPage(j){
- clearInterval(clockId);exam.index=j
- const x=exam.items[j],data=examData(x),[title,choices]=data,order=x.order||[0,1,2,3]
- show('<article><div class="row studybar"><b>السؤال '+n(j+1)+' من '+n(exam.items.length)+'</b><b class="count" id="timer"></b>'+btn('تسليم','requestFinish()','chip')+'</div><small>'+(x.final?'نهائي · '+difficulty(x.i):lessons[x.i][2])+'</small><h2>'+title+'</h2><div class="examAnswers">'+order.map((k,r)=>'<button class="choice '+(x.revealed&&x.correct===k?'ok':k===x.pick?(x.revealed?'bad':'green'):'')+'" '+(x.revealed?'disabled':'onclick="recordChoice(this,'+k+')"')+'><b>'+letters[r]+'</b>'+choices[k]+'</button>').join('')+'</div>'+(x.revealed?solution(data):'<div class="tools">'+btn('إظهار الحل','revealExam()','chip')+'<small>عند الكشف يُقفل السؤال دون نقطة.</small></div>')+'<div class="row">'+(j?btn('السابق','examPage('+(j-1)+')'):'')+(j+1<exam.items.length?btn('التالي ←','examPage('+(j+1)+')','green'):btn('تسليم الاختبار','requestFinish()','green'))+'</div><div class="tools" id="jumpExam"></div><dialog id="confirmExam"></dialog></article>',1)
- drawJump();clockId=setInterval(tick,500);tick()
-}
 function revealExam(){
  if(Date.now()>=exam.end)return finishExam()
  exam.items[exam.index].revealed=true
  examPage(exam.index)
 }
-function drawJump(){document.getElementById('jumpExam').innerHTML=exam.items.map((e,k)=>btn(n(k+1)+(e.revealed?' ◉':''),'examPage('+k+')',e.pick!==undefined&&!e.revealed?'green':k===exam.index?'chip':'')).join('')}
 function recordChoice(b,k){
  if(Date.now()>=exam.end)return finishExam()
  exam.items[exam.index].pick=k;save();main.querySelectorAll('.examAnswers button').forEach(e=>e.classList.toggle('green',e===b));drawJump()
@@ -91,7 +84,7 @@ function tick(){
 }
 function requestFinish(){
  let d=document.getElementById('confirmExam')
- d.innerHTML='<h2>تسليم الاختبار؟</h2><p>عدد الأسئلة المتروكة '+n(exam.items.filter(x=>x.pick===undefined).length)+'</p>'+btn('متابعة','this.parentElement.close()')+' '+btn('تسليم الآن','finishExam()','green');d.showModal()
+ d.innerHTML='<h2>تسليم الاختبار؟</h2><p>عدد الأسئلة المتروكة '+n(exam.items.filter(x=>x.pick===undefined&&!x.revealed).length)+' · للمراجعة '+n(exam.items.filter(x=>x.flag).length)+'</p>'+btn('متابعة','this.parentElement.close()')+' '+btn('تسليم الآن','finishExam()','green');d.showModal()
 }
 function finishExam(){clearInterval(clockId);delete state.pending;state.report=exam.items;if(exam.items[0].final)state.finalResult=exam.items;state.examMiss=missedTopics(exam.items);examReport(state.report)}
 

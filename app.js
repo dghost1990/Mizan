@@ -16,40 +16,32 @@ function due(){return all.filter(i=>state.dates[i]&&state.dates[i].next<=Date.no
 function save(){
  state.done=all.filter(i=>progressOf(i).passed)
  try{localStorage.mizan44=JSON.stringify(state)}catch{}
- nav.innerHTML=btn(icon(0)+'ميزان','home()','logo')+'<div class="tabs">'+['الدروس','الاختبارات','بطاقات المراجعة','المحفوظات'].map((t,i)=>btn(t,['home()','tests()','cards()','saved()'][i],tab===i?'active':'')).join('')+'</div>'+btn('مراجعة · '+n(all.filter(trouble).length),'notebook()','chip')
+ nav.innerHTML=navUI()
+ document.getElementById('topBar').innerHTML='<div class="pageName">'+(main.querySelector('.welcome')?'أهلاً بك في ميزان':brand())+'</div>'+toolbar();focusTick()
 }
 function show(html,t=tab){clearInterval(clockId);if(/^#(summary-|map-|bank|exam|lab|reference|final|backup)/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);tab=t;main.innerHTML=html;save();scrollTo(0,0)}
-function home(){
- const count=state.done.length,next=all.find(i=>!state.done.includes(i))??0
- show(`<section class="hero"><img src="books.svg" alt=""><div class="eyebrow">مسار المذاكرة　 /　 ٦ مستويات</div><h1>معايير المحاسبة للقطاع العام</h1><p>أنجزت ${n(count)} من ٤٥ درسًا　 •　 ${n(Math.round(count/45*100))}٪ من المسار</p><div class="actions">${btn((count===45?'راجع الدروس':count?'تابع المذاكرة':'ابدأ المذاكرة')+'　←','read('+next+')')}${btn('خطة المذاكرة والملخصات','plan()')}</div></section>${studyTools()}${shortcut()}<div class="tools">${btn("دفتر المراجعة وقياس الإتقان","notebook()","green")}${btn("تطبيقات الدروس","workshop("+next+")","chip")}</div>${due().length?'<div class="tools">'+btn('مراجعة اليوم · '+n(due().length)+' دروس','reviewDay()','green')+'</div>':''}<div class="row bar"><h2>مستويات المذاكرة</h2><input type="search" aria-label="البحث في الدروس" placeholder="ابحث عن موضوع أو معيار…" oninput="findLessons(this.value)"></div><div id="list"></div>`,0);findLessons('')
-}
 function normalize(s){return s.replace(/[أإآ]/g,'ا').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[ً-ْ]/g,'').trim()}
 function findLessons(v){
  const palette=['5949ce efeaff','147f72 dff7ef','b06016 fff0d9','2766b5 e3efff','b93e73 ffe6f0','256976 dbf4f7']
- document.querySelector('#list').innerHTML=v.trim()?rows(all.filter(i=>normalize(lessons[i].slice(2,5).concat(course[i]).join(' ')).includes(normalize(v)))):'<div class="grid">'+levels.map((t,j)=>{
+ document.querySelector('#list').innerHTML=v.trim()?rows(all.filter(i=>normalize(lessons[i].slice(2,5).concat(course[i],manual[i],worked[i],originals[i].map(q=>q[0])).join(' ')).includes(normalize(v)))):'<div class="grid">'+levels.map((t,j)=>{
  let ids=group(j+1),c=ids.filter(i=>state.done.includes(i)).length,[fg,bg]=palette[j].split(' ')
  return `<button class="card" style="--c:#${fg};--bg:#${bg}" onclick="openLevel(${j+1})"><span class="row"><b>${icon(j)}</b><small>المستوى ٠${n(j+1)}</small><span class="arrow">←</span></span><strong>${t}</strong><span class="row"><small>${n(c)} من ${n(ids.length)} دروس</small><small>${n(Math.round(c/ids.length*100))}٪</small></span>${meter(c/ids.length*100)}</button>`
  }).join('')+'</div>'
 }
 function rows(ids){return ids.map(i=>btn('<span>'+lessons[i][2]+'</span><span>'+(state.wrong.some(q=>q%45===i)?'مراجعة':state.done.includes(i)?'✓':n(solved(i))+' من ١٠')+'</span>','read('+i+')','choice')).join('')||'<p>ما فيه دروس هنا حاليًا.</p>'}
-function openLevel(l){show('<article>'+btn('→ المستويات','home()','chip')+'<h1>'+levels[l-1]+'</h1><div class="tools">'+btn('الخريطة الذهنية','atlas('+l+')','green')+btn('بنك الأسئلة التدريبية','library('+l+')')+btn('ملخص المستوى كاملًا','summary('+l+')','chip')+btn('اختبار المستوى','levelQuiz('+l+')','green')+btn('بطاقات المراجعة','cards(group('+l+'))')+'</div>'+rows(group(l))+'</article>',0)}
-function saved(){show('<article><h1>الدروس المحفوظة</h1>'+btn('نقل التقدم وحمايته','backupPage()','chip')+'<p>اضغط «حفظ الدرس» داخل أي درس للرجوع إليه هنا.</p>'+rows(state.stars)+'</article>',3)}
+function openLevel(l){show('<article>'+btn('→ المستويات','browse()','chip')+'<h1>'+levels[l-1]+'</h1><div class="tools">'+btn('الخريطة الذهنية','atlas('+l+')','green')+btn('بنك الأسئلة التدريبية','library('+l+')')+btn('ملخص المستوى كاملًا','summary('+l+')','chip')+btn('اختبار المستوى','levelQuiz('+l+')','green')+btn('بطاقات المراجعة','cards(group('+l+'))')+'</div>'+rows(group(l))+'</article>',4)}
+function saved(){show('<article><h1>الدروس المحفوظة</h1>'+btn('نقل التقدم وحمايته','backupPage()','chip')+'<p>اضغط «حفظ الدرس» داخل أي درس للرجوع إليه هنا.</p>'+rows(state.stars)+'<h2>دروس عليها ملاحظات</h2>'+rows(all.filter(i=>state.notes?.[i]))+'</article>',3)}
 function mark(i){return btn(icon(7)+(state.stars.includes(i)?'محفوظ':'حفظ الدرس'),'toggleStar('+i+',this)',state.stars.includes(i)?'saved':'')}
 function toggleStar(i,b){state.stars=state.stars.includes(i)?state.stars.filter(x=>x!==i):[i,...state.stars];b.outerHTML=mark(i);save()}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function cards(ids=all){deck=shuffle(ids);flip(0)}
-function flip(j){let i=deck[j],d=lessons[i];show('<article class="flip"><div class="row"><small>بطاقة '+n(j+1)+' من '+n(deck.length)+'</small>'+mark(i)+'</div>'+meter((j+1)/deck.length*100)+'<h2>'+d[4]+'</h2>'+btn('اكشف الحل','this.hidden=true;this.nextElementSibling.hidden=false','green')+'<div hidden class="note"><strong>'+d[5]+'</strong><p>'+d[8]+'</p>'+d[3]+'</div><hr><div class="row">'+btn('السابقة','flip('+Math.max(0,j-1)+')')+btn('شرح الدرس','read('+i+')')+(j+1<deck.length?btn('التالية ←','flip('+(j+1)+')','chip'):btn('إعادة الخلط','cards(deck)','chip'))+'</div></article>',2)}
+function flip(j){let i=deck[j],d=lessons[i];show('<article class="flip"><div class="row"><small>بطاقة '+n(j+1)+' من '+n(deck.length)+'</small>'+mark(i)+'</div>'+meter((j+1)/deck.length*100)+'<h2>'+d[4]+'</h2>'+btn('اكشف الحل','countCard('+i+');this.hidden=true;this.nextElementSibling.hidden=false','green')+'<div hidden class="note"><strong>'+d[5]+'</strong><p>'+d[8]+'</p>'+d[3]+'</div><hr><div class="row">'+btn('السابقة','flip('+Math.max(0,j-1)+')')+btn('شرح الدرس','read('+i+')')+(j+1<deck.length?btn('التالية ←','flip('+(j+1)+')','chip'):btn('إعادة الخلط','cards(deck)','chip'))+'</div></article>',2)}
 function tests(){show('<article><h1>الاختبارات والتمارين</h1>'+studyTools()+shortcut()+'<p>٤٥٠ سؤالًا · سؤال اختيار من متعدد وسؤال صح أو خطأ و٨ أسئلة إكمال لكل درس. للإتقان أكمل العشرة و٨٠٪ من بنك الدرس والحالة العملية دون كشف.</p><div class="tools">'+btn('اختبار شامل ومسائل بمؤقت','mockSetup()','green')+btn('حالات الدروس ودفتر المراجعة','notebook()')+btn('تمارين حسابية','practice()','chip')+btn('صح أم خطأ · ١٠ أسئلة','trueFalseQuiz()')+'</div><h2>اختبار قصير لكل مستوى</h2>'+levels.map((t,j)=>btn('<span>'+t+'</span><span>'+n(group(j+1).length*2)+' سؤالًا</span>','levelQuiz('+(j+1)+')','choice')).join('')+'</article>',1)}
 function trueFalseQuiz(){start(shuffle(all).slice(0,10).map(i=>i+45))}
 function mixed(){start(levels.flatMap((_,j)=>shuffle(group(j+1).flatMap(idsFor)).slice(0,5)))}
 function levelQuiz(l){start(group(l).flatMap(i=>shuffle(idsFor(i)).slice(0,2)))}
 function reviewDay(){start(due().flatMap(i=>shuffle(idsFor(i)).slice(0,2)))}
 function start(ids){if(!ids.length)return show('<article><h2>ما عندك أخطاء للمراجعة</h2>'+btn('ابدأ اختبارًا','tests()','green')+'</article>',1);queue=shuffle(ids);study=false;pos=score=0;missed=[];ask()}
-function read(i,quiz=false){
- const d=lessons[i],l=+d[0]
- if(quiz)return lessonQuiz(i)
- show('<article><div class="row">'+btn('→ '+levels[l-1],'openLevel('+l+')','chip')+mark(i)+'</div><div class="row studybar">'+btn('ملخص المستوى كاملًا','summary('+l+','+i+')','chip')+btn('اختبر نفسك · ١٠','lessonQuiz('+i+')','green')+'</div><small>أتقنت '+n(solved(i))+' من ١٠ أسئلة</small>'+meter(solved(i)*10)+'<h1>'+d[2]+'</h1>'+lessonLinks(i)+checkpoints(i)+'<div class="note"><strong>الفكرة الأساسية</strong><p>'+d[3]+'</p></div>'+deeper(i)+lessonGuide(i)+(deep[i]?'<h3>تعمّق في المعالجة</h3><p>'+deep[i][0]+'</p>'+btn('حل المسائل المتدرجة','lab('+i+')','chip'):'')+'<hr><div class="tools">'+btn('تدريب الدرس · ١٠ أسئلة','lessonQuiz('+i+')','green')+(solved(i)>0&&solved(i)<10?btn('أكمل المتبقي','lessonQuiz('+i+',true)'):'')+btn('ملخص المستوى','summary('+l+','+i+')','chip')+'</div></article>',0)
-}
 function lessonQuiz(i,remaining=false){
  queue=idsFor(i).filter(q=>!remaining||!state.passed.includes(q));if(!queue.length)queue=idsFor(i)
  study=true;pos=score=0;missed=[];ask()
@@ -66,7 +58,7 @@ function ask(){
  const q=queue[pos],i=q%45,d=lessons[i],[prompt,options,,label]=question(q)
  let order=shuffle(options.map((_,j)=>j))
  if(Math.floor(q/45)===1)order=options[0]==='صح'?[0,1]:[1,0]
- show(`<article><div class="row">${btn(study?'→ الشرح':'إنهاء الاختبار',study?'read('+i+')':'tests()','chip')}<small>السؤال ${n(pos+1)} من ${n(queue.length)}</small></div>${meter((pos+1)/queue.length*100)}<p><small>${d[2]} · ${label}</small></p><h2>${prompt}</h2>${order.map((k,j)=>btn('<b>'+'أبج'[j]+'</b>'+options[k],'answer(this,'+k+')','choice k'+k)).join('')}${btn('إظهار الحل','answer(this,-1)','chip reveal')}<div id="feedback" aria-live="polite"></div></article>`,study?0:1)
+ show(`<article class="examView"><div class="row">${btn(study?'→ الشرح':'إنهاء الاختبار',study?'read('+i+')':'tests()','chip')}<small>السؤال ${n(pos+1)} من ${n(queue.length)}</small></div>${meter((pos+1)/queue.length*100)}<p><small>${d[2]} · ${label}</small></p><h2>${prompt}</h2>${order.map((k,j)=>btn('<b>'+'أبج'[j]+'</b>'+options[k],'answer(this,'+k+')','choice k'+k)).join('')}${btn('إظهار الحل','answer(this,-1)','chip reveal')}<div id="feedback" aria-live="polite"></div></article>`,study?0:1)
 }
 function answer(el,k){
  if(el.disabled)return
@@ -74,7 +66,7 @@ function answer(el,k){
  main.querySelectorAll('.choice').forEach(b=>b.disabled=true)
  main.querySelector('.k0').classList.add('ok');if(k>0)el.classList.add('bad');main.querySelector('.reveal').hidden=true
  if(k<0){missed.push(q)}else{
- state.wrong=state.wrong.filter(x=>x!==q)
+ trackQuestion(yes);countAnswer(q);state.wrong=state.wrong.filter(x=>x!==q)
  if(yes){score++;if(!state.passed.includes(q))state.passed.push(q)
 
  }else{missed.push(q);state.wrong.push(q);state.passed=state.passed.filter(x=>x!==q);state.done=state.done.filter(x=>x!==i)}}

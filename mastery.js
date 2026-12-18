@@ -145,6 +145,7 @@ function gradeCase(form,i,factor,reveal){
  if(!reveal&&values.some(v=>!Number.isFinite(v))){result.textContent='اكتب رقمًا في كل حقل دون رموز أو وحدات.';return}
  const ok=values.map((v,j)=>!reveal&&Number(v)===c.steps[j].value)
  form.querySelectorAll('input,button').forEach(el=>el.disabled=true)
+ if(!reveal&&ok.every(Boolean))completeTask(2)
  if(!reveal||!state.applied[i])state.applied[i]=ok.every(Boolean)
  save()
  result.innerHTML='<h2>'+(reveal?'الحل المشروح':ok.every(Boolean)?'أتقنت الحالة ✓':'راجع خطواتك · '+n(ok.filter(Boolean).length)+' من '+n(ok.length))+'</h2>'+
