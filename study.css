@@ -1,4 +1,4 @@
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+﻿.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
 .quick button{display:flex;align-items:center;gap:12px;text-align:start;padding:15px;border-radius:18px}
 .quick svg{color:#5548d6;background:#f0ecff;width:42px;height:42px;padding:9px;border-radius:13px;margin:0;flex:none}
 .quick button:nth-child(2) svg{background:#dcf8ee;color:#136b57}
@@ -30,3 +30,8 @@ select{appearance:auto;color:inherit;font:inherit;border:1px solid #ccd2ea;borde
 @media print{.mind{display:grid!important;grid-template-columns:1fr 130px 1fr;gap:36px;padding:0;background:white;print-color-adjust:exact;break-inside:avoid}.mind .leaf{display:block!important;padding:4px;font-size:12px}.leaf span{font-size:11px}.mind .rootNode{background:white;color:#242464}.limb{padding:8px}.limb h2{font-size:14px}.mind:before{display:none}.side:before{display:block}.limb:before{top:50%}}
 .item{scroll-margin-top:88px}.item h3{margin-top:6px}.item .choice,.examAnswers button{font-size:17px;font-weight:500;line-height:1.75;white-space:normal}.explanation p{margin:8px 0 0}.dialogClose{display:flex;justify-content:flex-end;position:sticky;top:-26px;background:white;padding:9px 0}.reveal{margin:10px 0}
 @media(max-width:500px){.item .choice,.examAnswers button{font-size:16px}.item .choice b{flex:none}}
+.checkpoint{padding:1rem;border:1px solid #93b8ac;border-radius:16px;margin:1rem 0;background:#2288660a}
+.workshop label{display:grid;gap:.5rem;font-weight:700;margin:1rem auto}
+.workshop input{font:inherit;padding:.8rem;border:1px solid #86a49b;border-radius:12px;width:100%;box-sizing:border-box}
+.workshop aside{margin:.7rem 0}
+.workshop button:disabled{opacity:.6}
