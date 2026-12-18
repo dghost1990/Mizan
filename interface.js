@@ -46,7 +46,7 @@ function toolIcon(ic,label,action,extra=''){
  return '<button title="'+label+'" aria-label="'+label+'" class="plain" onclick="'+action+'">'+glyph(ic)+extra+'</button>'
 }
 function toolbar(){
- if(main.querySelector('.examView'))return '<div class="topTools">'+toolIcon('close','خروج',main.querySelector('#timer')?'tests()':study?'read('+queue[pos]%45+')':'tests()')+'</div>'
+ if(main.querySelector('.examView'))return '<div class="topTools">'+toolIcon('close','خروج',main.querySelector('#timer')?'mockSetup()':study?'read('+queue[pos]%45+')':'tests()')+'</div>'
  const reminder=due().length+all.filter(trouble).length
  return '<div class="topTools">'+toolIcon('time','مؤقت التركيز','focusSession()','<span id="focusStatus"></span>')+toolIcon('search','البحث في الدروس','browse(true)')+toolIcon('bell','المراجعات والأخطاء','notifications()',reminder?'<i></i>':'')+toolIcon(state.night?'sun':'moon',state.night?'الوضع النهاري':'الوضع الليلي','theme()')+toolIcon('settings','الإعدادات','preferences()')+'</div>'
 }
@@ -75,12 +75,12 @@ function ring(count){
 function home(){
  const i=resumeId(),l=+lessons[i][0],d=lessons[i][2].split(' · ').pop()
  const pct=Math.round(group(l).filter(k=>progressOf(k).passed).length/group(l).length*100)
- const next=state.pending?btn('استكمال الاختبار الجاري','mockSetup()','green'):''
- show('<section class="welcome"><small>'+glyph('star')+(state.last===undefined?'ابدأ رحلتك في محاسبة القطاع العام':'تابع من حيث توقفت')+'</small><h1>'+d+'</h1><p>المستوى '+['الأول','الثاني','الثالث','الرابع','الخامس','السادس'][l-1]+' · '+levels[l-1]+'</p><div class="progressLine">'+meter(pct)+'<b>'+n(pct)+'٪</b></div>'+btn((state.last===undefined?'ابدأ الدرس':'متابعة الدرس')+glyph('left'),'read('+i+')')+'</section>'+
- countdown()+'<div class="dashboard"><section class="panel agenda"><h2>'+glyph('calendar')+'خطة اليوم</h2>'+
+ const next=state.pending?btn(state.pending.end>Date.now()?'استكمال الاختبار الجاري':'عرض نتيجة الاختبار المنتهي','mockSetup()','green continueTest'):''
+ show('<section class="welcome"><small>'+glyph('star')+(state.last===undefined?'ابدأ رحلتك في محاسبة القطاع العام':'تابع من حيث توقفت')+'</small><h1>'+d+'</h1><p>المستوى '+['الأول','الثاني','الثالث','الرابع','الخامس','السادس'][l-1]+' · '+levels[l-1]+'</p><div class="progressLine"><small>إتقان المستوى</small>'+meter(pct)+'<b>'+n(pct)+'٪</b></div>'+btn((state.last===undefined?'ابدأ الدرس':'متابعة الدرس')+glyph('left'),'read('+i+',false,'+([0,1,2,3,4].includes(state.lastPart)?state.lastPart:0)+')')+'</section>'+
+ next+countdown()+'<div class="dashboard"><section class="panel agenda"><h2>'+glyph('calendar')+'خطة اليوم</h2>'+
  taskRow(0,'مراجعة ٥ بطاقات',10,'fiveCards()')+
  taskRow(1,'حل ١٠ أسئلة',15,'lessonQuiz('+i+')')+taskRow(2,'حل حالة عملية',20,'workshop('+i+')')+'</section>'+ring(state.done.length)+'</div>'+
- '<div class="tools">'+next+(due().length?btn('مراجعة اليوم · '+n(due().length),'reviewDay()','green'):'')+btn('دفتر المراجعة','notebook()')+btn('الاختبار النهائي','finalIntro()')+btn('خطة المذاكرة','plan()')+btn('نقل التقدم','backupPage()','chip')+btn('بطاقات المراجعة','cards()')+'</div>'+levelSearch()+shortcut(),0)
+ '<div class="tools">'+(due().length?btn('مراجعة اليوم · '+n(due().length),'reviewDay()','green'):'')+btn('دفتر المراجعة','notebook()')+btn('الاختبار النهائي','finalIntro()')+btn('خطة المذاكرة','plan()')+btn('نقل التقدم','backupPage()','chip')+btn('بطاقات المراجعة','cards()')+'</div>'+levelSearch()+shortcut(),0)
  findLessons('')
 }
 function fiveCards(){cards(shuffle(all).slice(0,5))}
@@ -117,7 +117,7 @@ function illustration(i){
 function noteLesson(i,v){state.notes??={};if(v.trim())state.notes[i]=v;else delete state.notes[i];save()}
 function read(i,quiz=false,part=0){
  if(quiz)return lessonQuiz(i)
- state.last=i
+ state.last=i;state.lastPart=part
  const d=lessons[i],l=+d[0],parts=d[2].split(' · '),next=levels.flatMap((_,k)=>group(k+1))
  const following=next[next.indexOf(i)+1],labels=['الشرح','الأمثلة','القيود','التدريب','الملخص']
  const tabs=labels.map((s,k)=>btn(s,'read('+i+',false,'+k+')',part===k?'current':'')).join('')
@@ -137,6 +137,7 @@ function read(i,quiz=false,part=0){
  show('<section class="lessonView"><div class="chapters"><h3>'+glyph('book')+'محتوى الدرس</h3>'+rail+'<hr>'+btn('الخريطة الذهنية','atlas('+l+')','chip')+'</div><article><div class="row">'+btn('→ '+levels[l-1],'openLevel('+l+')','chip')+mark(i)+'</div><small class="tag">'+(parts.length>1?(/^\d|^[٠-٩]/.test(parts[0])?'معيار ':'')+parts[0]:'المستوى '+n(l))+'</small><h1>'+parts.pop()+'</h1><div class="lessonNav">'+tabs+'</div>'+contents[part]+
  '<details><summary>ملاحظاتي على الدرس</summary><textarea maxlength="6000" aria-label="ملاحظاتي" placeholder="اكتب ملاحظاتك، تُحفظ تلقائيًا" oninput="noteLesson('+i+',this.value)"></textarea></details>'+
  (part===3?'':checkpoints(i))+'<div class="row">'+btn('خريطة المستوى','atlas('+l+')','chip')+(following===undefined?btn('الاختبار النهائي','finalIntro()','green'):btn('الدرس التالي '+glyph('left'),'read('+following+')','green'))+'</div></article></section>',0)
+ main.querySelector('.lessonNav .current').setAttribute('aria-current','step')
  main.querySelector('textarea').value=state.notes?.[i]||''
 }
 function flagExam(){
@@ -153,12 +154,14 @@ function examPage(j){
  (x.final?'<small>'+difficulty(x.i)+'</small>':'')+'<h2>'+title+'</h2><div class="examAnswers">'+order.map((k,r)=>'<button class="choice '+(x.revealed&&x.correct===k?'ok':k===x.pick?(x.revealed?'bad':'green'):'')+'" '+(x.revealed?'disabled':'onclick="recordChoice(this,'+k+')"')+'><b>'+letters[r]+'</b>'+choices[k]+'</button>').join('')+'</div>'+
  '<div class="row">'+(x.revealed?'':btn(glyph('bulb')+'إظهار الحل','revealExam()','chip'))+'<button id="flagExam" aria-pressed="'+!!x.flag+'" class="'+(x.flag?'flagged':'')+'" onclick="flagExam()">'+glyph('flag')+'للمراجعة</button></div>'+
  (x.revealed?solution(data):'<small>كشف الحل يقفل السؤال دون نقطة.</small>')+'<div class="examActions">'+(j?btn('السابق','examPage('+(j-1)+')'):'')+(j+1<total?btn('السؤال التالي '+glyph('left'),'examPage('+(j+1)+')','green'):btn('تسليم الاختبار','requestFinish()','green'))+'</div><details><summary>التنقل بين الأسئلة · '+n(exam.items.filter(t=>t.flag).length)+' للمراجعة</summary><div id="jumpExam" class="tools"></div></details><dialog id="confirmExam"></dialog></article>',1)
+ main.querySelectorAll('.examAnswers button').forEach((b,k)=>b.setAttribute('aria-pressed',String(order[k]===x.pick)))
  drawJump();clockId=setInterval(tick,500);tick()
 }
 function drawJump(){
  const box=document.getElementById('jumpExam')
  box.previousElementSibling.textContent='التنقل بين الأسئلة · '+n(exam.items.filter(t=>t.flag).length)+' للمراجعة'
  box.innerHTML=exam.items.map((e,k)=>btn(n(k+1)+(e.flag?' ⚑':'')+(e.revealed?' ◉':''),'examPage('+k+')',e.flag?'flagged':e.pick!==undefined&&!e.revealed?'green':k===exam.index?'chip':'')).join('')
+ box.children[exam.index].setAttribute('aria-current','step')
 }
 function notifications(){
  show('<article><h1>تنبيهات المذاكرة</h1>'+(state.pending?btn('استكمال الاختبار','mockSetup()','green'):'')+'<h2>مراجعات مستحقة</h2>'+(due().length?btn('ابدأ المراجعة','reviewDay()','green')+rows(due()):'<p>لا توجد مراجعة مستحقة الآن.</p>')+'<h2>دروس تحتاج مراجعة</h2>'+rows(all.filter(trouble))+btn('دفتر المراجعة','notebook()')+'</article>',6)

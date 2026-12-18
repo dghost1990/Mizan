@@ -16,6 +16,7 @@ function validateProgress(data){
  map(p.dates,45,v=>assert(obj(v)&&index(v.step,3)&&Number.isSafeInteger(v.next)&&v.next>=0))
  const clean={version:2,done:[],examMiss:{},stars:p.stars,passed:p.passed,wrong:p.wrong,dates:p.dates,original:p.original,applied:p.applied}
  if(p.last!==undefined&&index(p.last,45))clean.last=p.last
+ if(index(p.lastPart,5))clean.lastPart=p.lastPart
  if(typeof p.examDate==='string'&&/^\d{4}-\d\d-\d\d$/.test(p.examDate))clean.examDate=p.examDate
  clean.large=p.large===true;clean.night=p.night===true
  if(obj(p.history)){

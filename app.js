@@ -16,10 +16,10 @@ function due(){return all.filter(i=>state.dates[i]&&state.dates[i].next<=Date.no
 function save(){
  state.done=all.filter(i=>progressOf(i).passed)
  try{localStorage.mizan44=JSON.stringify(state)}catch{}
- nav.innerHTML=navUI()
+ nav.innerHTML=navUI();nav.querySelector('.active')?.setAttribute('aria-current','page')
  document.getElementById('topBar').innerHTML='<div class="pageName">'+(main.querySelector('.welcome')?'أهلاً بك في ميزان':brand())+'</div>'+toolbar();focusTick()
 }
-function show(html,t=tab){clearInterval(clockId);if(/^#(summary-|map-|bank|exam|lab|reference|final|backup)/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);tab=t;main.innerHTML=html;save();scrollTo(0,0)}
+function show(html,t=tab){clearInterval(clockId);if(/^#(summary-|map-|bank|exam|lab|reference|final|backup)/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);tab=t;main.innerHTML=html;save();main.focus({preventScroll:true});scrollTo(0,0)}
 function normalize(s){return s.replace(/[أإآ]/g,'ا').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[ً-ْ]/g,'').trim()}
 function findLessons(v){
  const palette=['5949ce efeaff','147f72 dff7ef','b06016 fff0d9','2766b5 e3efff','b93e73 ffe6f0','256976 dbf4f7']
@@ -36,7 +36,18 @@ function toggleStar(i,b){state.stars=state.stars.includes(i)?state.stars.filter(
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function cards(ids=all){deck=shuffle(ids);flip(0)}
 function flip(j){let i=deck[j],d=lessons[i];show('<article class="flip"><div class="row"><small>بطاقة '+n(j+1)+' من '+n(deck.length)+'</small>'+mark(i)+'</div>'+meter((j+1)/deck.length*100)+'<h2>'+d[4]+'</h2>'+btn('اكشف الحل','countCard('+i+');this.hidden=true;this.nextElementSibling.hidden=false','green')+'<div hidden class="note"><strong>'+d[5]+'</strong><p>'+d[8]+'</p>'+d[3]+'</div><hr><div class="row">'+btn('السابقة','flip('+Math.max(0,j-1)+')')+btn('شرح الدرس','read('+i+')')+(j+1<deck.length?btn('التالية ←','flip('+(j+1)+')','chip'):btn('إعادة الخلط','cards(deck)','chip'))+'</div></article>',2)}
-function tests(){show('<article><h1>الاختبارات والتمارين</h1>'+studyTools()+shortcut()+'<p>٤٥٠ سؤالًا · سؤال اختيار من متعدد وسؤال صح أو خطأ و٨ أسئلة إكمال لكل درس. للإتقان أكمل العشرة و٨٠٪ من بنك الدرس والحالة العملية دون كشف.</p><div class="tools">'+btn('اختبار شامل ومسائل بمؤقت','mockSetup()','green')+btn('حالات الدروس ودفتر المراجعة','notebook()')+btn('تمارين حسابية','practice()','chip')+btn('صح أم خطأ · ١٠ أسئلة','trueFalseQuiz()')+'</div><h2>اختبار قصير لكل مستوى</h2>'+levels.map((t,j)=>btn('<span>'+t+'</span><span>'+n(group(j+1).length*2)+' سؤالًا</span>','levelQuiz('+(j+1)+')','choice')).join('')+'</article>',1)}
+function tests(){
+ const tasks=[
+  ['test','صح أم خطأ','١٠ أسئلة سريعة','trueFalseQuiz()'],
+  ['stats','تمارين حسابية','أرقام تتغير في كل مرة','practice()'],
+  ['book','بنك الأسئلة التدريبية','٣٠٥ أسئلة مع الحل','library()'],
+  ['case','مسائل متدرجة','٣ درجات صعوبة','lab()'],
+  ['time','محاكاة اختبار','اختر الوقت وعدد الأسئلة','mockSetup()'],
+  ['flag','الاختبار النهائي','٤٥ سؤالًا · ٧٥ دقيقة','finalIntro()']
+ ]
+ const pending=state.pending?btn(glyph('time')+(state.pending.end>Date.now()?'استكمال الاختبار الجاري':'عرض نتيجة الاختبار المنتهي'),'mockSetup()','green continueTest'):''
+ show('<article class="testHub"><h1>الاختبارات والتمارين</h1>'+pending+'<div class="testGrid">'+tasks.map(([ic,t,caption,action])=>btn(glyph(ic)+'<strong>'+t+'</strong><small>'+caption+'</small>',action)).join('')+'</div><div class="tools">'+btn('دفتر المراجعة والحالات','notebook()','chip')+(state.report?btn('آخر نتيجة','examReport(state.report)'):'')+btn('موسوعة المراجعة','reference()')+'</div><h2>اختبار قصير لكل مستوى</h2>'+levels.map((t,j)=>btn('<span>'+t+'</span><span>'+n(group(j+1).length*2)+' سؤالًا</span>','levelQuiz('+(j+1)+')','choice')).join('')+'<details><summary>كيف يُحتسب إتقان الدرس؟</summary><p>أجب عن تدريبات الدرس العشرة و٨٠٪ على الأقل من بنك الدرس بشكل صحيح، وحل الحالة العملية دون كشف الحل. الاختبارات المؤقتة تقيس أداءك بشكل مستقل.</p></details></article>',1)
+}
 function trueFalseQuiz(){start(shuffle(all).slice(0,10).map(i=>i+45))}
 function mixed(){start(levels.flatMap((_,j)=>shuffle(group(j+1).flatMap(idsFor)).slice(0,5)))}
 function levelQuiz(l){start(group(l).flatMap(i=>shuffle(idsFor(i)).slice(0,2)))}
@@ -73,7 +84,7 @@ function answer(el,k){
  save()
  let f=document.querySelector('#feedback')
  f.innerHTML='<aside class="'+(yes?'ok':'bad')+'"><strong>'+(yes?'إجابة صحيحة · '+opts[0]:k<0?'للمراجعة دون نقطة · '+opts[0]:'الصحيح هو '+opts[0])+'</strong><br>'+why+'</aside><details><summary>راجع الشرح</summary><p>'+d[3]+'</p>'+lessonGuide(i)+'</details>'+btn((pos+1<queue.length?'السؤال التالي':'عرض النتيجة')+' ←','advance()','green')
- f.scrollIntoView({block:'nearest'})
+ f.setAttribute('tabindex','-1');f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})
 }
 function advance(){
  if(++pos<queue.length)return ask()

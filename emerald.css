@@ -178,3 +178,63 @@ body:has(.examView) .topTools button:last-child{display:flex}
 @media(max-width:350px){.pageName{font-size:16px}.topTools .plain{padding:4px}.task small{font-size:10px}.task button{font-size:13px}}
 @media(max-width:680px){.welcome:before{background-size:auto 195px;background-position:-30px center;mask-image:linear-gradient(to right,#000 60%,transparent 100%),linear-gradient(to bottom,transparent calc(50% - 98px),#000 calc(50% - 76px),#000 calc(50% + 66px),transparent calc(50% + 98px))}}
 @media(max-width:370px){.welcome:before{background-position:-44px center}}
+/* Study navigation and compact screens */
+main:focus,#feedback:focus{outline:0}
+main :is(button,input,textarea,summary,[tabindex]){scroll-margin-block:74px 104px}
+:root{--gold:#835e11}
+.night .dialogClose,.studybar{background:var(--surface)}
+.night .leaf:hover:not(:disabled){color:var(--title)}
+.night .limb,.night .leaf{border-color:var(--line)}
+.night .rootNode button:hover:not(:disabled){background:#d4f4e7;color:#073e34}
+.night .ok p,.night .bad p{color:inherit}
+.progressLine small{font-size:14px;white-space:nowrap}
+.continueTest{margin-top:14px;width:100%;padding:13px}
+.testHub h1{margin:0 0 16px}
+.testGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 22px}
+.testGrid button{display:flex;align-items:flex-start;text-align:right;flex-direction:column;padding:18px;gap:6px;background:var(--surface);line-height:1.55}
+.testGrid svg{background:var(--mint);border-radius:13px;width:42px;height:42px;padding:9px;color:var(--accent);margin-bottom:4px}
+.testGrid small{font-weight:400;font-size:14px}
+.testGrid button:last-child svg{background:var(--cream);color:var(--gold)}
+.testGrid button:active,.task button:active{background:var(--mint)}
+#jumpExam [aria-current]{outline:2px solid var(--gold);outline-offset:2px}
+#jumpExam button{min-height:44px}
+#focusStatus:not(:empty){top:84%}
+.topTools .plain{height:44px;min-width:42px}
+@media(max-width:940px){
+ .rail button{min-height:54px}
+ html{scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ .lessonView article>.row:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .lessonView article>.row:first-child button{padding:7px 9px;font-size:14px;line-height:1.45;min-height:44px}
+ .lessonView article>.row:first-child button:first-child{width:fit-content}
+ .lessonView article>.row:first-child svg{width:17px;margin-left:4px}
+ .testGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .progressLine{flex-wrap:wrap;gap:3px 7px;margin:7px 0 13px}
+ .progressLine small{width:100%;font-size:12px}
+ .welcome:before{background-size:auto clamp(154px,46vw,215px);background-position:-5.6vw center;mask-image:linear-gradient(to right,black 65%,transparent 98%),linear-gradient(to bottom,transparent calc(50% - min(23vw,107px)),black calc(50% - min(19vw,89px)),black calc(50% + min(17vw,79px)),transparent calc(50% + min(23vw,107px)))}
+ .welcome h1{font-size:clamp(20px,5.6vw,26px)}
+ .welcome small{line-height:1.6}
+ .welcome p{line-height:1.55}
+ .testHub{padding:14px}
+ .testGrid{gap:9px;margin-bottom:14px}
+ .testGrid button{padding:12px;gap:4px;font-size:15px}
+ .testGrid small{font-size:12px}
+ .testGrid svg{width:35px;height:35px;padding:6px}
+ .topTools .plain{min-width:38px;padding:4px}
+ .lessonNav button,.tools button,.row button{min-height:44px}
+ .lessonView article{padding:13px}
+ .lessonView h2{margin:14px 0 5px}
+ .lessonView p{margin:7px 0 14px}
+ .lessonView .lessonNav{margin-bottom:12px}
+ .examView .examActions{position:sticky;bottom:0;z-index:2;background:var(--paper);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+ .examActions button{min-height:48px}
+}
+@media(max-width:375px){.topTools .plain{min-width:34px}.topTools .plain svg{width:18px}.pageName{font-size:16px}.lessonNav button{font-size:13px}.welcome>*{width:57%}.task input{width:23px;height:23px}.task{gap:6px}.task button{font-size:14px}.task small svg{display:none}}
+@media print{
+ :root,:root.night{color-scheme:light;--paper:white;--surface:white;--ink:black;--title:#02372d;--line:#ccc;--mint:#eef7f4;--accent:#034d3e;--muted:#333}
+ .mind .rootNode,.mind .rootNode h2,.mind .limb h2,.mind .leaf,.mind .leaf span{color:black!important;background:white!important}
+ header,#topBar,.lessonNav,.tools{display:none!important}
+ .mind,.mind .limb{box-shadow:none}
+ main{width:100%}
+}

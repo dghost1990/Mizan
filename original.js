@@ -54,7 +54,7 @@ function mockSetup(l=0){
  if(state.pending){
   exam=state.pending;exam.items.forEach(refreshKey)
   if(Date.now()>=exam.end)return finishExam()
-  return show('<article><h2>لديك اختبار قيد الحل</h2><p>يستمر احتساب الوقت حتى عند مغادرة الاختبار.</p>'+btn('استكمال الاختبار','examPage(exam.index)','green')+' '+btn('تسليم الإجابات الحالية','finishExam()')+'</article>',1)
+  return show('<article><h2>لديك اختبار قيد الحل</h2><p>يستمر احتساب الوقت حتى عند مغادرة الاختبار.</p>'+btn('استكمال الاختبار','examPage(exam.index)','green')+' '+btn('تسليم الإجابات الحالية','requestFinish()')+'<dialog id="confirmExam"></dialog>'+'</article>',1)
  }
  show('<article><h1>اختبار تجريبي</h1><p>يمكن كشف حل أي سؤال، وعندها يُستبعد من الإجابات الصحيحة المستقلة. يستمر المؤقت عند الخروج ويمكنك العودة من هنا. تظهر النتيجة بعد التسليم أو انتهاء الوقت. الأسئلة المتروكة تحتسب ضمن المجموع. مدة الاختبار وتوزيعه للتدريب الذاتي.</p><form class="setup" onsubmit="beginExam(this);return false"><label>النطاق<select name="scope">'+['جميع المستويات',...levels].map((t,i)=>'<option value="'+i+'" '+(i==l?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>نوع الأسئلة<select name="kind"><option value="both">بنك الأسئلة التدريبية وحالات حسابية</option><option value="case">حالات حسابية متغيرة</option><option value="source">الأسئلة التدريبية</option><option value="extra">تدريب إضافي</option></select></label><label>عدد الأسئلة<select name="amount"><option>10</option><option>20</option><option>30</option></select></label><label>المدة بالدقائق<select name="time"><option>15</option><option selected>30</option><option>60</option></select></label><button class="green">ابدأ الاختبار</button></form><p>عند اختيار عدد أكبر من المتاح سيضم الاختبار كل المتاح. يمكنك تجاوز السؤال والعودة إليه قبل التسليم.</p>'+(state.report?btn('آخر نتيجة','examReport(state.report)','chip'):'')+'</article>',1)
 }
@@ -75,7 +75,7 @@ function revealExam(){
 }
 function recordChoice(b,k){
  if(Date.now()>=exam.end)return finishExam()
- exam.items[exam.index].pick=k;save();main.querySelectorAll('.examAnswers button').forEach(e=>e.classList.toggle('green',e===b));drawJump()
+ exam.items[exam.index].pick=k;save();main.querySelectorAll('.examAnswers button').forEach(e=>{e.classList.toggle('green',e===b);e.setAttribute('aria-pressed',String(e===b))});drawJump()
 }
 function tick(){
  const el=document.getElementById('timer');if(!el)return clearInterval(clockId)
