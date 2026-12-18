@@ -63,6 +63,6 @@ function focusNode(i,b){
  box.showModal()
 }
 function lessonLinks(i){
- return '<div class="tools lessonTabs">'+btn('الشرح','read('+i+')','chip')+btn('التدريب','lessonQuiz('+i+')')+btn('تدريب البنك · '+n(keys[i].length),'paper('+i+')','green')+btn('الملخص','summary('+lessons[i][0]+','+i+')')+btn('الخريطة','atlas('+lessons[i][0]+')')+(deep[i]?btn('مسائل متدرجة','lab('+i+')','chip'):'')+'</div>'
+ return '<div class="tools lessonTabs">'+btn('الشرح','read('+i+')','chip')+btn('التدريب','lessonQuiz('+i+')')+btn('أسئلة تدريبية · '+n(keys[i].length),'paper('+i+')','green')+btn('الملخص','summary('+lessons[i][0]+','+i+')')+btn('الخريطة','atlas('+lessons[i][0]+')')+(deep[i]?btn('مسائل متدرجة','lab('+i+')','chip'):'')+'</div>'
 }
-function shortcut(){return '<div class="quick">'+[['الخرائط الذهنية','٦ خرائط تفاعلية','atlas()',5],['بنك الأسئلة','٣٠٥ أسئلة مع الحل','library()',6],['محاكاة اختبار','مؤقت وتحليل النتيجة','mockSetup()',1],['مسائل متدرجة','٣ درجات صعوبة','lab()',2]].map(([t,p,a,k])=>btn(icon(k)+'<span>'+t+'<small>'+p+'</small></span>',a)).join('')+'</div>'}
+function shortcut(){return '<div class="quick">'+[['الخرائط الذهنية','٦ خرائط تفاعلية','atlas()',5],['بنك الأسئلة التدريبية','٣٠٥ أسئلة مع الحل','library()',6],['محاكاة اختبار','مؤقت وتحليل النتيجة','mockSetup()',1],['مسائل متدرجة','٣ درجات صعوبة','lab()',2]].map(([t,p,a,k])=>btn(icon(k)+'<span>'+t+'<small>'+p+'</small></span>',a)).join('')+'</div>'}
