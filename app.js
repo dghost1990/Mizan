@@ -32,7 +32,7 @@ function findLessons(v){
  }).join('')+'</div>'
 }
 function rows(ids){return ids.map(i=>btn('<span>'+lessons[i][2]+'</span><span>'+(state.wrong.some(q=>q%45===i)?'مراجعة':state.done.includes(i)?'✓':n(solved(i))+' من ١٠')+'</span>','read('+i+')','choice')).join('')||'<p>ما فيه دروس هنا حاليًا.</p>'}
-function openLevel(l){show('<article>'+btn('→ المستويات','home()','chip')+'<h1>'+levels[l-1]+'</h1><div class="tools">'+btn('الخريطة الذهنية','atlas('+l+')','green')+btn('الأسئلة الأصلية','library('+l+')')+btn('ملخص المستوى كاملًا','summary('+l+')','chip')+btn('اختبار المستوى','levelQuiz('+l+')','green')+btn('بطاقات المراجعة','cards(group('+l+'))')+'</div>'+rows(group(l))+'</article>',0)}
+function openLevel(l){show('<article>'+btn('→ المستويات','home()','chip')+'<h1>'+levels[l-1]+'</h1><div class="tools">'+btn('الخريطة الذهنية','atlas('+l+')','green')+btn('بنك الأسئلة','library('+l+')')+btn('ملخص المستوى كاملًا','summary('+l+')','chip')+btn('اختبار المستوى','levelQuiz('+l+')','green')+btn('بطاقات المراجعة','cards(group('+l+'))')+'</div>'+rows(group(l))+'</article>',0)}
 function saved(){show('<article><h1>الدروس المحفوظة</h1>'+btn('نقل التقدم وحمايته','backupPage()','chip')+'<p>اضغط «حفظ الدرس» داخل أي درس للرجوع إليه هنا.</p>'+rows(state.stars)+'</article>',3)}
 function mark(i){return btn(icon(7)+(state.stars.includes(i)?'محفوظ':'حفظ الدرس'),'toggleStar('+i+',this)',state.stars.includes(i)?'saved':'')}
 function toggleStar(i,b){state.stars=state.stars.includes(i)?state.stars.filter(x=>x!==i):[i,...state.stars];b.outerHTML=mark(i);save()}
