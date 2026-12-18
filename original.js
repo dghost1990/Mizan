@@ -42,8 +42,9 @@ function gradePaper(i){
  t.scrollIntoView()
 }
 function reviewItem(j){document.getElementById('item'+j).scrollIntoView()}
-function refreshKey(x){if(!x.factor&&x.q===undefined)x.correct=originals[x.i][x.j][6]}
+function refreshKey(x){if(!x.final&&!x.factor&&x.q===undefined)x.correct=originals[x.i][x.j][6]}
 function examData(x){
+ if(x.final){const row=finals[x.i];return [row[1],row.slice(2,6),row[6],0]}
  if(x.factor)return caseQuestion(x)
  if(x.q===undefined)return originalData(x.i,x.j)
  return question(x.q).slice(0,3).concat(0)
@@ -70,10 +71,11 @@ function beginExam(form){
 function examPage(j){
  clearInterval(clockId);exam.index=j
  const x=exam.items[j],data=examData(x),[title,choices]=data,order=x.order||[0,1,2,3]
- show('<article><div class="row studybar"><b>السؤال '+n(j+1)+' من '+n(exam.items.length)+'</b><b class="count" id="timer"></b>'+btn('تسليم','requestFinish()','chip')+'</div><small>'+lessons[x.i][2]+'</small><h2>'+title+'</h2><div class="examAnswers">'+order.map((k,r)=>'<button class="choice '+(x.revealed&&x.correct===k?'ok':k===x.pick?(x.revealed?'bad':'green'):'')+'" '+(x.revealed?'disabled':'onclick="recordChoice(this,'+k+')"')+'><b>'+letters[r]+'</b>'+choices[k]+'</button>').join('')+'</div>'+(x.revealed?solution(data):'<div class="tools">'+btn('إظهار الحل','revealExam()','chip')+'<small>عند الكشف يُقفل السؤال دون نقطة.</small></div>')+'<div class="row">'+(j?btn('السابق','examPage('+(j-1)+')'):'')+(j+1<exam.items.length?btn('التالي ←','examPage('+(j+1)+')','green'):btn('تسليم الاختبار','requestFinish()','green'))+'</div><div class="tools" id="jumpExam"></div><dialog id="confirmExam"></dialog></article>',1)
+ show('<article><div class="row studybar"><b>السؤال '+n(j+1)+' من '+n(exam.items.length)+'</b><b class="count" id="timer"></b>'+btn('تسليم','requestFinish()','chip')+'</div><small>'+(x.final?'نهائي · '+difficulty(x.i):lessons[x.i][2])+'</small><h2>'+title+'</h2><div class="examAnswers">'+order.map((k,r)=>'<button class="choice '+(x.revealed&&x.correct===k?'ok':k===x.pick?(x.revealed?'bad':'green'):'')+'" '+(x.revealed?'disabled':'onclick="recordChoice(this,'+k+')"')+'><b>'+letters[r]+'</b>'+choices[k]+'</button>').join('')+'</div>'+(x.revealed?solution(data):'<div class="tools">'+btn('إظهار الحل','revealExam()','chip')+'<small>عند الكشف يُقفل السؤال دون نقطة.</small></div>')+'<div class="row">'+(j?btn('السابق','examPage('+(j-1)+')'):'')+(j+1<exam.items.length?btn('التالي ←','examPage('+(j+1)+')','green'):btn('تسليم الاختبار','requestFinish()','green'))+'</div><div class="tools" id="jumpExam"></div><dialog id="confirmExam"></dialog></article>',1)
  drawJump();clockId=setInterval(tick,500);tick()
 }
 function revealExam(){
+ if(Date.now()>=exam.end)return finishExam()
  exam.items[exam.index].revealed=true
  examPage(exam.index)
 }
@@ -91,15 +93,15 @@ function requestFinish(){
  let d=document.getElementById('confirmExam')
  d.innerHTML='<h2>تسليم الاختبار؟</h2><p>عدد الأسئلة المتروكة '+n(exam.items.filter(x=>x.pick===undefined).length)+'</p>'+btn('متابعة','this.parentElement.close()')+' '+btn('تسليم الآن','finishExam()','green');d.showModal()
 }
-function finishExam(){clearInterval(clockId);delete state.pending;state.report=exam.items;state.examMiss={};for(const x of exam.items)if(x.revealed||x.pick!==x.correct)state.examMiss[x.i]=true;examReport(state.report)}
+function finishExam(){clearInterval(clockId);delete state.pending;state.report=exam.items;if(exam.items[0].final)state.finalResult=exam.items;state.examMiss=missedTopics(exam.items);examReport(state.report)}
 
 function examReport(items){
  items.forEach(refreshKey)
  const earned=x=>!x.revealed&&x.correct===x.pick
  const right=items.filter(earned).length,ids=[...new Set(items.map(x=>x.i))]
  const stats=ids.map(i=>{const a=items.filter(x=>x.i===i);return [i,a.filter(earned).length,a.length]}).sort((a,b)=>a[1]/a[2]-b[1]/b[2])
- show('<article><h1>النتيجة · '+n(right)+' من '+n(items.length)+'</h1>'+meter(100*right/items.length)+'<p>الأسئلة التي كشفت حلها · '+n(items.filter(x=>x.revealed).length)+'</p><h2>ابدأ بالأقل إتقانًا</h2>'+stats.map(([i,c,total])=>btn('<span>'+lessons[i][2]+'</span><span>'+n(c)+' / '+n(total)+'</span>','read('+i+')','choice')).join('')+'<h2>مراجعة الإجابات</h2>'+items.map((x,j)=>{
+ show('<article><h1>النتيجة · '+n(right)+' من '+n(items.length)+'</h1>'+meter(100*right/items.length)+readiness(items,earned)+'<p>الأسئلة التي كشفت حلها · '+n(items.filter(x=>x.revealed).length)+'</p><h2>ابدأ بالأقل إتقانًا</h2>'+stats.map(([i,c,total])=>btn('<span>'+lessons[i][2]+'</span><span>'+n(c)+' / '+n(total)+'</span>','read('+i+')','choice')).join('')+'<h2>مراجعة الإجابات</h2>'+items.map((x,j)=>{
  const d=examData(x)
- return '<details><summary>'+n(j+1)+' · '+(x.revealed?'كُشف الحل':earned(x)?'✓':'↻')+' · '+lessons[x.i][2]+'</summary><p>'+d[0]+'</p>اختيارك · '+(d[1][x.pick]||'متروك')+solution(d)+'</details>'
- }).join('')+btn('اختبار جديد','mockSetup()','green')+'</article>',1)
+ return '<details><summary>'+n(j+1)+' · '+(x.revealed?'كُشف الحل':earned(x)?'✓':x.pick===undefined?'متروك':'خطأ')+' · '+lessons[x.i][2]+'</summary><p>'+d[0]+'</p>اختيارك · '+(d[1][x.pick]||'متروك')+solution(d)+'</details>'
+ }).join('')+btn('اختبار جديد',items[0].final?'finalIntro()':'mockSetup()','green')+'</article>',1)
 }

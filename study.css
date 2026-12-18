@@ -35,3 +35,13 @@ select{appearance:auto;color:inherit;font:inherit;border:1px solid #ccd2ea;borde
 .workshop input{font:inherit;padding:.8rem;border:1px solid #86a49b;border-radius:12px;width:100%;box-sizing:border-box}
 .workshop aside{margin:.7rem 0}
 .workshop button:disabled{opacity:.6}
+.focus{margin:1.3rem 0;border-inline-start:4px solid #25957b;padding:1rem 1.2rem;border-radius:12px;background:#2786720a}
+.focus h2{margin:.4rem 0}
+.equation{background:#e2f4ec;color:#104c41;padding:1rem;border-radius:14px;font-weight:700}
+.refFilters{display:flex;gap:.6rem;flex-wrap:wrap}
+.refFilters>*{flex:1 1 12rem;padding:.7rem;border:1px solid #81ab9e;border-radius:12px;min-width:0;font:inherit}
+#refList summary{line-height:1.9;cursor:pointer}
+#refList table,.focus table{width:100%;overflow-wrap:anywhere}
+.studyTools{margin:1rem auto}
+input[type=file]{display:block;width:100%;max-width:100%;padding:1rem 0}
+@media(max-width:600px){.studyTools button{flex:1 1 8rem}.focus{padding:.8rem}#refList table{font-size:.85rem}}
